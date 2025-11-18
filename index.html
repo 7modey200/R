@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>رسالة حب</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #ff6b6b 100%);
+            overflow-x: hidden;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Floating hearts background */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .heart-bg {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.08);
+            font-size: 0.8rem;
+        }
+        
+        .content {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-start;
+            min-height: auto;
+            padding: 0.5rem;
+            padding-top: 1vh;
+            flex: 1;
+        }
+        
+        .main-content {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .heart-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            width: 100%;
+            margin-bottom: 0;
+        }
+        
+        .title-section {
+            text-align: center;
+            margin-bottom: 0.3rem;
+            width: 100%;
+        }
+        
+        .title-section h1 {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.2rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .title-section p {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 0.7rem;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .heart-button {
+            position: relative;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            margin: 0;
+            touch-action: manipulation;
+        }
+        
+        .heart-button:active {
+            transform: scale(0.95);
+            transition: transform 0.1s;
+        }
+        
+        .heart-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50%;
+            height: 50%;
+            background: white;
+            border-radius: 50%;
+            filter: blur(8px);
+            opacity: 0.4;
+            z-index: 1;
+        }
+        
+        .heart-icon {
+            width: 4rem;
+            height: 4rem;
+            position: relative;
+            z-index: 2;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+            transition: all 0.3s;
+            fill: #ffffff;
+            stroke: #ffb6c1;
+            stroke-width: 1;
+        }
+        
+        /* Message Container */
+        .message-container {
+            width: 100%;
+            max-width: 500px;
+            margin-top: 0.2rem;
+            opacity: 0;
+            transform: scale(0.9) translateY(2px);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            max-height: 0;
+            overflow: hidden;
+        }
+        
+        .message-container.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: all;
+            max-height: 80vh;
+        }
+        
+        .message-box {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border-radius: 0.8rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 0.8rem;
+            border: 1px solid #fecaca;
+            max-height: 75vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .message-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.4rem;
+        }
+        
+        .message-heart {
+            font-size: 1.2rem;
+            color: #ec4899;
+            animation: heartBeat 1.2s infinite alternate;
+        }
+        
+        .message-content {
+            max-width: none;
+            text-align: center;
+        }
+        
+        .message-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 0.4rem;
+            background: linear-gradient(to right, #ec4899, #ef4444, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+        }
+        
+        .message-text {
+            color: #374151;
+            font-size: 0.7rem;
+            line-height: 1.3;
+        }
+        
+        .message-text p {
+            margin-bottom: 0.3rem;
+        }
+        
+        .highlight-pink {
+            font-weight: 600;
+            color: #db2777;
+            font-size: 0.75rem;
+            margin: 0.4rem 0;
+        }
+        
+        .highlight-purple {
+            font-weight: 600;
+            color: #9333ea;
+            font-size: 0.75rem;
+            margin: 0.4rem 0;
+        }
+        
+        .highlight-red {
+            font-weight: 600;
+            color: #dc2626;
+            font-size: 0.75rem;
+            margin: 0.4rem 0;
+        }
+        
+        .big-text {
+            font-size: 0.8rem;
+            font-weight: bold;
+            background: linear-gradient(to right, #dc2626, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 0.5rem 0;
+            line-height: 1.2;
+        }
+        
+        .biggest-text {
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+            background: linear-gradient(to right, #db2777, #dc2626, #9333ea);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+        }
+        
+        .emoji-container {
+            display: flex;
+            justify-content: center;
+            gap: 0.3rem;
+            margin: 0.6rem 0;
+            font-size: 1.2rem;
+        }
+        
+        .emoji {
+            animation: emojiPulse 1.2s infinite;
+        }
+        
+        .emoji:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+        
+        .emoji:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+        
+        .hide-button {
+            margin: 0.6rem auto 0;
+            display: block;
+            background: linear-gradient(to right, #ec4899, #9333ea);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+        }
+        
+        .hide-button:active {
+            transform: scale(0.95);
+        }
+        
+        /* Animations */
+        @keyframes heartBeat {
+            from {
+                transform: scale(1);
+            }
+            to {
+                transform: scale(1.08);
+            }
+        }
+        
+        @keyframes emojiPulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+        
+        @keyframes heartFloat {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.08;
+            }
+            90% {
+                opacity: 0.08;
+            }
+            100% {
+                transform: translateY(-60px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.04);
+            }
+        }
+        
+        @keyframes glow {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0.3;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+                opacity: 0.4;
+            }
+        }
+        
+        /* Initial animation for the heart */
+        .heart-section {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .title-section {
+            animation: slideDown 0.3s ease-out 0.1s forwards;
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+        
+        @keyframes slideDown {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .heart-button {
+            animation: pulse 2s infinite ease-in-out;
+        }
+        
+        .heart-glow {
+            animation: glow 2.5s infinite ease-in-out;
+        }
+        
+        /* Improve scrolling on iOS */
+        .message-box::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .message-box {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Ultra compact mode */
+        @media (max-height: 600px) {
+            .content {
+                padding-top: 0.5vh;
+            }
+            
+            .heart-icon {
+                width: 3rem;
+                height: 3rem;
+            }
+            
+            .title-section h1 {
+                font-size: 1rem;
+            }
+            
+            .title-section p {
+                font-size: 0.6rem;
+            }
+            
+            .message-text {
+                font-size: 0.65rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Floating hearts background -->
+        <div class="floating-hearts" id="floatingHearts"></div>
+
+        <div class="content">
+            <div class="main-content">
+                <!-- Main Heart Button -->
+                <div class="heart-section">
+                    <div class="title-section" id="titleSection">
+                        <h1>اضغطي على القلب ♥️</h1>
+                        <p>رسالة خاصة لأجمل شخص 💕</p>
+                    </div>
+
+                    <button class="heart-button" id="heartButton">
+                        <div class="heart-glow"></div>
+                        <svg class="heart-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Message Container -->
+                <div class="message-container" id="messageContainer">
+                    <div class="message-box">
+                        <div class="message-header">
+                            <div class="message-heart">
+                                <i class="fas fa-heart"></i>
+                            </div>
+                        </div>
+
+                        <div class="message-content">
+                            <h2 class="message-title">الى روح روحي حبيبتي كليي</h2>
+                            
+                            <div class="message-text">
+                                <p>حبيت اكلك في اليوم وكل كلمه تطلع من كليي</p>
+                                
+                                <p class="highlight-pink">انت أجمل واحلى والطف شخص عرفتها بحياتي</p>
+                                
+                                <p>وجودك بحياتي دعمه وجيره، والله ما ادري شلون اشكرك وعلى كل الحظه حلوه كضيناها سوا</p>
+                                
+                                <p>وماكو احد يفهمني مثلك وماكو احد يساندني مثل ما انتي تسوين</p>
+                                
+                                <p class="highlight-purple">اريدك تعرفين شكد انت مميزه عندي</p>
+                                
+                                <p class="big-text">واني احبك هواي واعزك اكثر من كلشي</p>
+                                
+                                <p>انت فعلا ومن صدق انسان مايتعوض</p>
+                                
+                                <p>اني احبك وبشكل مو طبيعي وما تتخيلين شكد اني احبك واكثر من كلشي</p>
+                                
+                                <p class="highlight-red">ماحبيت شخص قد ما حبيتك</p>
+                                
+                                <p>حبي لك غير عن اي حب</p>
+                                
+                                <p class="highlight-purple">انت هديه من ربي مااقدر اوصفك بالكلام</p>
+                                
+                                <p>لان انت شي ما ينوصف يبعد روحي ولا حرف يعبر عن حبي لك</p>
+                                
+                                <p>قد ما حكيت عن مشاعري لك ماراح اخلص بيها</p>
+                                
+                                <p class="biggest-text">اني جدا احبك</p>
+                                
+                                <p class="highlight-red">وري لا يحرمني منك كل حياتي 😞♥️♥️♥️</p>
+                                
+                                <div class="emoji-container">
+                                    <span class="emoji">💕</span>
+                                    <span class="emoji">💖</span>
+                                    <span class="emoji">💗</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="hide-button" id="hideButton">
+                            إخفاء الرسالة ♥️
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const heartButton = document.getElementById('heartButton');
+            const messageContainer = document.getElementById('messageContainer');
+            const hideButton = document.getElementById('hideButton');
+            const titleSection = document.getElementById('titleSection');
+            const floatingHearts = document.getElementById('floatingHearts');
+            
+            // Create minimal floating hearts
+            function createFloatingHearts() {
+                floatingHearts.innerHTML = '';
+                const heartCount = 6;
+                
+                for (let i = 0; i < heartCount; i++) {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart-bg';
+                    heart.innerHTML = '<i class="fas fa-heart"></i>';
+                    
+                    const startX = Math.random() * window.innerWidth;
+                    const startY = window.innerHeight + 10;
+                    const scale = Math.random() * 0.2 + 0.2;
+                    
+                    heart.style.left = `${startX}px`;
+                    heart.style.top = `${startY}px`;
+                    heart.style.transform = `scale(${scale})`;
+                    heart.style.fontSize = `${Math.random() * 0.4 + 0.4}rem`;
+                    
+                    const duration = Math.random() * 5 + 8;
+                    const delay = Math.random() * 1;
+                    
+                    heart.style.animation = `heartFloat ${duration}s linear ${delay}s infinite`;
+                    
+                    floatingHearts.appendChild(heart);
+                }
+            }
+            
+            // Initial creation
+            createFloatingHearts();
+            
+            // Toggle message visibility
+            heartButton.addEventListener('click', function() {
+                messageContainer.classList.toggle('show');
+                titleSection.style.display = messageContainer.classList.contains('show') ? 'none' : 'block';
+                
+                if (!messageContainer.classList.contains('show')) {
+                    heartButton.style.animation = 'pulse 2s infinite ease-in-out';
+                } else {
+                    heartButton.style.animation = 'none';
+                }
+                
+                if (messageContainer.classList.contains('show')) {
+                    window.scrollTo(0, 0);
+                }
+            });
+            
+            hideButton.addEventListener('click', function() {
+                messageContainer.classList.remove('show');
+                titleSection.style.display = 'block';
+                heartButton.style.animation = 'pulse 2s infinite ease-in-out';
+                window.scrollTo(0, 0);
+            });
+            
+            // Prevent zoom on double tap
+            let lastTap = 0;
+            document.addEventListener('touchend', function(e) {
+                const currentTime = new Date().getTime();
+                const tapLength = currentTime - lastTap;
+                if (tapLength < 500 && tapLength > 0) {
+                    e.preventDefault();
+                }
+                lastTap = currentTime;
+            });
+            
+            // Ensure content starts at top
+            window.scrollTo(0, 0);
+        });
+    </script>
+</body>
+</html>
